@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tutorial Maker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#111113;--s1:#18181b;--s2:#222226;--s3:#2c2c31;
+  --b:rgba(255,255,255,.07);--b2:rgba(255,255,255,.12);--b3:rgba(255,255,255,.2);
+  --tx:#e8e8ea;--mu:#56565f;--mu2:#8f8f9e;
+  --ac:#38bdf8;--ac2:#0ea5e9;--acd:rgba(56,189,248,.09);--acb:rgba(56,189,248,.22);
+  --gn:#34d399;--gnd:rgba(52,211,153,.1);
+  --r:12px;--rs:8px;--rx:6px;
+  --f:'DM Sans',sans-serif;--m:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--f);overflow:hidden}
+button,input,textarea{font-family:var(--f)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px}
+
+.sc{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .2s,transform .2s}
+.sc.off{opacity:0;pointer-events:none;transform:translateY(6px)}
+
+/* ─── HOME ─── */
+#pg-home{align-items:center;justify-content:center;gap:22px;padding:32px 24px}
+.home-logo{width:58px;height:58px;border-radius:18px;background:var(--acd);border:1px solid var(--acb);display:flex;align-items:center;justify-content:center;font-size:26px}
+.home-h{font-size:25px;font-weight:300;text-align:center;line-height:1.3}
+.home-h b{font-weight:500;color:var(--ac)}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;max-width:360px}
+.hc{background:var(--s1);border:0.5px solid var(--b2);border-radius:var(--r);padding:17px 13px;display:flex;flex-direction:column;gap:7px;cursor:pointer;transition:background .12s}
+.hc:active{background:var(--s2)}
+.hc.hl{border-color:var(--ac);background:var(--acd)}
+.hc-ic{font-size:21px}
+.hc-t{font-size:13px;font-weight:500}
+.hc.hl .hc-t{color:var(--ac)}
+.hc-d{font-size:10px;color:var(--mu2);line-height:1.5}
+.home-note{font-size:11px;color:var(--mu);text-align:center;line-height:1.7;max-width:260px}
+
+/* ─── BUILDER (PC レイアウト) ─── */
+#pg-build{flex-direction:row;flex-wrap:wrap}
+
+/* left: phone preview */
+.build-left{width:300px;flex-shrink:0;display:flex;flex-direction:column;background:var(--s1);border-right:0.5px solid var(--b)}
+.bl-header{padding:10px 14px;border-bottom:0.5px solid var(--b);display:flex;align-items:center;gap:8px}
+.bl-title{font-size:11px;font-weight:500;color:var(--mu2);text-transform:uppercase;letter-spacing:.08em;flex:1}
+.bl-btn{background:none;border:none;color:var(--mu2);font-size:11px;cursor:pointer;padding:4px 8px;border-radius:var(--rx)}
+.bl-btn:hover{background:var(--s2);color:var(--tx)}
+
+.phone-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
+.phone-frame{width:160px;height:320px;background:#0d0d10;border-radius:28px;border:5px solid #282830;position:relative;overflow:hidden;box-shadow:0 0 0 1px #333}
+.phone-screen{width:100%;height:100%;position:relative;overflow:hidden;background:#0a0a0c}
+.pf-slide{position:absolute;inset:0;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .3s}
+.pf-slide.active{transform:translateX(0);opacity:1;z-index:2}
+.pf-slide.prev{transform:translateX(-100%);opacity:0;z-index:1}
+.pf-slide.next{transform:translateX(100%);opacity:0;z-index:1}
+.pf-slide img{width:100%;height:100%;object-fit:cover}
+.pf-ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;background:#0d0d10}
+.pf-ph svg{opacity:.25}
+.pf-ph span{font-size:9px;color:var(--mu)}
+.pf-anno{position:absolute;inset:0;pointer-events:none}
+
+/* annotation styles (used in both builder and player) */
+.an{position:absolute;transform:translate(-50%,-50%);touch-action:none;user-select:none;-webkit-user-select:none}
+.an-tap{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--ac);background:rgba(56,189,248,.2);position:relative;animation:rpl 2s infinite}
+.an-tap::after{content:'';position:absolute;inset:7px;border-radius:50%;background:var(--ac);opacity:.8}
+@keyframes rpl{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,.5)}60%{box-shadow:0 0 0 9px rgba(56,189,248,0)}}
+.an-lbl{background:var(--ac);color:#000;font-size:10px;font-weight:500;padding:3px 9px;border-radius:16px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.an-arr svg{display:block}
+.an-del{position:absolute;top:-8px;right:-8px;width:17px;height:17px;border-radius:50%;background:#ef4444;border:none;color:#fff;font-size:10px;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:10}
+.an.sel .an-del{display:flex}
+.an.sel>*:first-child{outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
+
+/* nav strip */
+.pf-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-top:0.5px solid var(--b);flex-shrink:0}
+.pf-nav-btn{width:26px;height:26px;border-radius:50%;border:0.5px solid var(--b2);background:var(--s2);color:var(--tx);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pf-nav-btn:disabled{opacity:.28;cursor:default}
+.pf-counter{font-size:12px;color:var(--mu2);font-family:var(--m)}
+.pf-prog{height:2px;background:var(--s3);flex-shrink:0}
+.pf-prog-fill{height:100%;background:var(--ac);transition:width .3s}
+.pf-play-btn{margin:10px 14px;padding:12px;background:var(--s2);border:0.5px solid var(--b2);border-radius:var(--rs);color:var(--tx);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0}
+.pf-play-btn:active{background:var(--s3)}
+
+/* right: edit panel */
+.build-right{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.br-tabs{display:flex;gap:6px;padding:12px 16px 0;border-bottom:0.5px solid var(--b);flex-shrink:0}
+.br-tab{padding:8px 16px;font-size:13px;font-weight:500;border-radius:var(--rs) var(--rs) 0 0;cursor:pointer;border:0.5px solid transparent;color:var(--mu2);background:none;transition:all .12s}
+.br-tab.on{background:var(--s2);border-color:var(--b2);border-bottom-color:var(--s2);color:var(--tx);position:relative;top:0.5px}
+.br-body{flex:1;overflow-y:auto;padding:20px 18px;display:flex;flex-direction:column;gap:16px}
+
+/* edit panel fields */
+.field{display:flex;flex-direction:column;gap:6px}
+.field-label{font-size:11px;font-weight:500;color:var(--mu2);letter-spacing:.06em}
+.field-hint{font-size:11px;color:var(--mu);line-height:1.55}
+.img-drop{border:1.5px dashed var(--b2);border-radius:var(--rs);padding:18px;text-align:center;cursor:pointer;transition:all .15s;font-size:12px;color:var(--mu2);display:flex;flex-direction:column;align-items:center;gap:6px}
+.img-drop:hover{border-color:var(--ac);background:var(--acd);color:var(--ac)}
+.img-drop .ic{font-size:18px}
+.textarea{background:var(--s2);border:0.5px solid var(--b2);border-radius:var(--rs);color:var(--tx);font-size:13px;padding:10px 12px;resize:vertical;min-height:72px;width:100%;outline:none;transition:border-color .12s;line-height:1.55}
+.textarea:focus{border-color:var(--ac)}
+.anno-tools{display:flex;gap:6px;flex-wrap:wrap}
+.at-btn{display:flex;align-items:center;gap:6px;padding:8px 13px;background:var(--s2);border:0.5px solid var(--b2);border-radius:var(--rs);color:var(--tx);font-size:12px;cursor:pointer;transition:all .12s}
+.at-btn:hover{border-color:var(--b3)}
+.at-btn.on{border-color:var(--ac);background:var(--acd);color:var(--ac)}
+.at-btn .ic{font-size:14px}
+.anno-list-wrap{display:flex;flex-direction:column;gap:5px;max-height:120px;overflow-y:auto}
+.anno-row{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--s2);border-radius:var(--rx);font-size:11px;color:var(--mu2)}
+.anno-row-ic{font-size:13px;flex-shrink:0}
+.anno-row-t{flex:1}
+.anno-row-del{background:none;border:none;color:var(--mu);cursor:pointer;font-size:14px;padding:0 2px}
+.anno-row-del:hover{color:#ef4444}
+.field-row{display:flex;gap:8px}
+.f-btn{flex:1;padding:9px 14px;border-radius:var(--rs);border:0.5px solid var(--b2);background:var(--s2);color:var(--tx);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .12s}
+.f-btn:hover{border-color:var(--b3)}
+.f-btn.pri{background:var(--ac);border-color:var(--ac);color:#000;font-weight:500}
+.f-btn:active{opacity:.8}
+
+/* steps tab */
+.step-list{display:flex;flex-direction:column;gap:6px}
+.step-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--s2);border:0.5px solid var(--b2);border-radius:var(--rs);cursor:pointer;transition:all .12s}
+.step-item:hover{border-color:var(--b3)}
+.step-item.cur{border-color:var(--ac);background:var(--acd)}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--ac);color:#000;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-item:not(.cur) .step-num{background:var(--s3);color:var(--mu2)}
+.step-lbl{flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
+.step-del-btn{background:none;border:none;color:var(--mu);font-size:15px;cursor:pointer;padding:0 3px}
+.step-del-btn:hover{color:#ef4444}
+
+/* export tab */
+.export-card{background:var(--s2);border:0.5px solid var(--b2);border-radius:var(--rs);padding:14px;display:flex;flex-direction:column;gap:10px}
+.export-hint{font-size:12px;color:var(--mu2);line-height:1.6}
+#qr-wrap{display:flex;justify-content:center;padding:4px}
+#qr-canvas{border-radius:8px;display:block}
+.url-box{font-size:10px;font-family:var(--m);color:var(--mu2);background:var(--s1);border:0.5px solid var(--b);border-radius:var(--rx);padding:8px;word-break:break-all;max-height:52px;overflow:hidden;line-height:1.5}
+
+/* canvas overlay for annotation placement */
+.cv-overlay{position:absolute;inset:0;z-index:20;cursor:crosshair}
+.cv-mode-badge{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:var(--ac);color:#000;font-size:9px;font-weight:500;padding:2px 10px;border-radius:10px;z-index:25;white-space:nowrap;pointer-events:none}
+
+/* text input overlay */
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:50;padding:24px}
+.ov.off{display:none}
+.ov-box{background:var(--s1);border:0.5px solid var(--b2);border-radius:var(--r);padding:20px;width:100%;max-width:300px;display:flex;flex-direction:column;gap:12px}
+.ov-t{font-size:13px;font-weight:500}
+.ov-in{background:var(--s2);border:0.5px solid var(--b2);border-radius:var(--rx);color:var(--tx);font-size:13px;padding:9px 11px;outline:none;width:100%}
+.ov-in:focus{border-color:var(--ac)}
+.ov-row{display:flex;gap:8px}
+.ov-row button{flex:1;padding:9px;border-radius:var(--rx);border:0.5px solid var(--b2);background:var(--s2);color:var(--tx);font-size:13px;cursor:pointer}
+.ov-row .ok{background:var(--ac);border-color:var(--ac);color:#000;font-weight:500}
+
+/* mobile builder override */
+@media(max-width:640px){
+  #pg-build{flex-direction:column}
+  .build-left{width:100%;border-right:none;border-bottom:0.5px solid var(--b);flex-shrink:0}
+  .phone-wrap{padding:12px;flex-direction:row;gap:16px;justify-content:flex-start}
+  .phone-frame{width:100px;height:200px;border-radius:18px;border-width:4px;flex-shrink:0}
+  .bl-right-info{flex:1;display:flex;flex-direction:column;gap:8px}
+  .pf-nav{display:none}
+  .pf-play-btn{display:none}
+}
+
+/* ─── PLAYER ─── */
+#pg-play{}
+.play-tb{display:flex;align-items:center;padding:10px 14px;border-bottom:0.5px solid var(--b);gap:8px;flex-shrink:0}
+.play-back{background:none;border:none;color:var(--mu2);font-size:18px;cursor:pointer;padding:4px 6px;margin-left:-4px}
+.play-title{font-size:13px;font-weight:500;flex:1}
+.play-tag{font-size:10px;font-family:var(--m);color:var(--mu);background:var(--s2);border:0.5px solid var(--b2);border-radius:4px;padding:2px 7px}
+.play-prog{height:2px;background:var(--s3);flex-shrink:0}
+.play-prog-fill{height:100%;background:var(--ac);transition:width .5s cubic-bezier(.4,0,.2,1)}
+.play-body{flex:1;position:relative;overflow:hidden}
+
+/* guide */
+.gd{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .3s,transform .3s}
+.gd.off{opacity:0;pointer-events:none;transform:translateX(-10px)}
+.gd-screen{flex:1;position:relative;background:#000;overflow:hidden}
+.gd-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.gd-anno{position:absolute;inset:0;pointer-events:none}
+.gd-foot{padding:18px 20px 28px;background:var(--s1);border-top:0.5px solid var(--b);flex-shrink:0}
+.gd-sn{font-size:10px;font-family:var(--m);color:var(--ac);letter-spacing:.1em;margin-bottom:6px}
+.gd-inst{font-size:15px;font-weight:300;line-height:1.55;margin-bottom:16px;min-height:46px}
+.gd-try{width:100%;padding:14px;background:var(--ac);border:none;border-radius:var(--r);color:#000;font-size:14px;font-weight:500;cursor:pointer}
+.gd-try:active{background:var(--ac2)}
+
+/* practice */
+.pr{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .3s,transform .3s}
+.pr.off{opacity:0;pointer-events:none;transform:translateX(10px)}
+.pr-screen{flex:1;background:#080809;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:32px;text-align:center}
+.pr-icon{font-size:50px}
+.pr-app{font-size:13px;color:var(--ac);background:var(--acd);border:0.5px solid var(--acb);border-radius:20px;padding:6px 16px}
+.pr-hint{font-size:13px;color:var(--mu2);line-height:1.65}
+
+/* pip */
+.pip{position:absolute;bottom:82px;left:12px;right:12px;background:rgba(12,12,16,.93);border:0.5px solid var(--b3);border-radius:var(--r);padding:11px 14px;display:flex;align-items:center;gap:10px;z-index:20;cursor:pointer;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);transition:all .2s}
+.pip-dot{width:7px;height:7px;border-radius:50%;background:var(--ac);flex-shrink:0;animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.pip-txt{font-size:12px;color:var(--tx);flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.4}
+.pip.exp .pip-txt{white-space:normal}
+.pip-arr{font-size:10px;color:var(--mu2);flex-shrink:0;transition:transform .2s}
+.pip.exp .pip-arr{transform:rotate(180deg)}
+.pr-done{position:absolute;bottom:16px;left:16px;right:16px;padding:15px;background:var(--gn);border:none;border-radius:var(--r);color:#000;font-size:14px;font-weight:500;cursor:pointer;z-index:30}
+.pr-done:active{opacity:.85}
+
+/* complete */
+.cp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center;transition:opacity .3s}
+.cp.off{opacity:0;pointer-events:none}
+.cp-ic{width:68px;height:68px;border-radius:50%;background:var(--gnd);border:1.5px solid var(--gn);display:flex;align-items:center;justify-content:center;font-size:28px}
+.cp-t{font-size:22px;font-weight:300}
+.cp-t span{color:var(--gn);font-weight:500}
+.cp-sub{font-size:13px;color:var(--mu2);line-height:1.6}
+.cp-back{margin-top:6px;padding:12px 32px;background:var(--s2);border:0.5px solid var(--b2);border-radius:var(--r);color:var(--tx);font-size:13px;cursor:pointer}
+
+/* ─── PC DISPLAY ─── */
+#pg-pc{flex-direction:row}
+.pc-left{width:300px;flex-shrink:0;background:var(--s1);border-right:0.5px solid var(--b);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;gap:16px}
+.pc-phone-frame{width:200px;height:400px;background:#0a0a0d;border-radius:34px;border:6px solid #282830;position:relative;overflow:hidden;box-shadow:0 0 0 1px #333,0 24px 60px rgba(0,0,0,.7)}
+.pc-phone-screen{width:100%;height:100%;position:relative;overflow:hidden}
+.pc-phase-label{font-size:11px;color:var(--mu2);font-family:var(--m);letter-spacing:.06em}
+.pc-dots{display:flex;gap:5px}
+.pc-dot{width:6px;height:6px;border-radius:50%;background:var(--b3);transition:all .25s}
+.pc-dot.cur{background:var(--ac);transform:scale(1.3)}
+
+.pc-right{flex:1;display:flex;flex-direction:column;padding:40px 40px 32px;gap:20px;overflow-y:auto;min-width:0}
+.pc-sn{font-size:11px;font-family:var(--m);color:var(--ac);letter-spacing:.1em}
+.pc-inst{font-size:30px;font-weight:300;line-height:1.35;color:var(--tx)}
+.pc-badge{display:inline-flex;align-items:center;gap:8px;background:var(--acd);border:0.5px solid var(--acb);border-radius:20px;padding:8px 16px;font-size:12px;color:var(--ac)}
+.pc-badge.gn{background:var(--gnd);border-color:rgba(52,211,153,.25);color:var(--gn)}
+.pc-badge-dot{width:7px;height:7px;border-radius:50%;background:var(--ac);animation:blink 1.6s infinite}
+.pc-badge.gn .pc-badge-dot{background:var(--gn);animation:none}
+.pc-annos{display:flex;flex-direction:column;gap:7px}
+.pc-anno-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--s2);border:0.5px solid var(--b2);border-radius:var(--rs);font-size:13px;color:var(--mu2)}
+.pc-anno-ic{font-size:14px;flex-shrink:0}
+.pc-prog-wrap{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.pc-prog-label{font-size:11px;color:var(--mu)}
+.pc-prog-track{height:3px;background:var(--s3);border-radius:2px;overflow:hidden}
+.pc-prog-fill{height:100%;background:var(--ac);border-radius:2px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.pc-complete{display:flex;flex-direction:column;gap:14px}
+.pc-complete-ic{font-size:52px}
+.pc-complete-t{font-size:36px;font-weight:300}
+.pc-complete-t span{color:var(--gn)}
+
+/* share page */
+#pg-share{align-items:center;justify-content:flex-start;overflow-y:auto;padding:28px 24px;gap:18px}
+.share-t{font-size:16px;font-weight:400;text-align:center}
+.share-card{background:var(--s1);border:0.5px solid var(--b2);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:300px}
+.share-hint{font-size:11px;color:var(--mu);text-align:center;line-height:1.7;max-width:280px}
+.share-btns{display:flex;gap:8px;width:100%;max-width:300px}
+.share-btns button{flex:1;padding:11px;border-radius:var(--rs);border:0.5px solid var(--b2);background:var(--s2);color:var(--tx);font-size:12px;cursor:pointer}
+.share-btns .pri{background:var(--ac);border-color:var(--ac);color:#000;font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="sc" id="pg-home">
+  <div class="home-logo">📱</div>
+  <h1 class="home-h">スマホ操作を<br><b>ガイドに変える</b></h1>
+  <div class="home-grid">
+    <div class="hc hl" onclick="goTo('pg-build')">
+      <div class="hc-ic">✏️</div>
+      <div class="hc-t">作成する</div>
+      <div class="hc-d">スクショに矢印・テキストを配置してステップを作成</div>
+    </div>
+    <div class="hc" onclick="startPlayer(steps)">
+      <div class="hc-ic">▶️</div>
+      <div class="hc-t">操作する</div>
+      <div class="hc-d">ガイドを見ながらスマホで実際に操作</div>
+    </div>
+    <div class="hc" onclick="goTo('pg-pc')">
+      <div class="hc-ic">🖥</div>
+      <div class="hc-t">PC表示</div>
+      <div class="hc-d">大画面でガイドを表示しながら進捗確認</div>
+    </div>
+    <div class="hc" onclick="goShare()">
+      <div class="hc-ic">🔗</div>
+      <div class="hc-t">共有する</div>
+      <div class="hc-d">QRコードでスマホに送る</div>
+    </div>
+  </div>
+  <p class="home-note">作成はPC推奨。共有後はスマホ1台で完結します</p>
+</div>
+
+<!-- BUILDER -->
+<div class="sc off" id="pg-build">
+  <!-- left: phone preview -->
+  <div class="build-left">
+    <div class="bl-header">
+      <span class="bl-title">プレビュー</span>
+      <button class="bl-btn" onclick="goHome()">← ホーム</button>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone-frame">
+        <div class="phone-screen" id="pv-screen"></div>
+        <!-- annotation placement overlay -->
+        <div class="cv-overlay off" id="cv-overlay" onclick="onPhoneClick(event)">
+          <div class="cv-mode-badge" id="cv-badge">タップ位置をクリック</div>
+        </div>
+      </div>
+    </div>
+    <div class="pf-nav">
+      <button class="pf-nav-btn" id="pv-prev" onclick="prevStep()">‹</button>
+      <span class="pf-counter" id="pv-counter">1 / 1</span>
+      <button class="pf-nav-btn" id="pv-next" onclick="nextStep()">›</button>
+    </div>
+    <div class="pf-prog"><div class="pf-prog-fill" id="pv-prog" style="width:0%"></div></div>
+    <button class="pf-play-btn" id="pv-play-btn" onclick="startPlayer(steps)">
+      <span>▶</span><span>プレビュー再生</span>
+    </button>
+  </div>
+
+  <!-- right: edit panels -->
+  <div class="build-right">
+    <div class="br-tabs">
+      <button class="br-tab on" id="tab-edit" onclick="switchTab('edit')">編集</button>
+      <button class="br-tab" id="tab-steps" onclick="switchTab('steps')">ステップ一覧</button>
+      <button class="br-tab" id="tab-export" onclick="switchTab('export');buildQR()">エクスポート</button>
+    </div>
+
+    <!-- EDIT TAB -->
+    <div class="br-body" id="body-edit">
+      <div class="field">
+        <div class="field-label">スライド画像</div>
+        <div class="img-drop" onclick="triggerImg()">
+          <div class="ic">📁</div>
+          <div>タップしてスクリーンショットを追加</div>
+          <div style="font-size:10px;color:var(--mu)">(PNG / JPG)</div>
+        </div>
+        <div id="img-name" style="font-size:10px;color:var(--mu);display:none"></div>
+      </div>
+      <div class="field">
+        <div class="field-label">説明テキスト</div>
+        <textarea class="textarea" id="desc-ta" placeholder="このステップで何をするかを入力…" oninput="onDescInput()" rows="3"></textarea>
+      </div>
+      <div class="field">
+        <div class="field-label">アノテーション</div>
+        <div class="anno-tools">
+          <button class="at-btn" id="at-tap" onclick="setAnnoTool('tap')">
+            <span class="ic">👆</span><span>タップ</span>
+          </button>
+          <button class="at-btn" id="at-label" onclick="setAnnoTool('label')">
+            <span class="ic">💬</span><span>テキスト</span>
+          </button>
+          <button class="at-btn" id="at-arrow" onclick="setAnnoTool('arrow')">
+            <span class="ic">↗</span><span>矢印</span>
+          </button>
+          <button class="at-btn" onclick="setAnnoTool(null)">
+            <span class="ic">✕</span><span>解除</span>
+          </button>
+        </div>
+        <div class="field-hint" id="anno-hint">ツールを選んでスマホ枠内をクリック</div>
+        <div class="anno-list-wrap" id="anno-list"></div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <button class="f-btn" onclick="updateCurrentStep()">✓ 更新</button>
+          <button class="f-btn pri" onclick="addStep()">＋ スライドを追加</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEPS TAB -->
+    <div class="br-body off" id="body-steps">
+      <div class="step-list" id="step-list"></div>
+      <button class="f-btn pri" onclick="addStep();switchTab('edit')">＋ 新規ステップ</button>
+    </div>
+
+    <!-- EXPORT TAB -->
+    <div class="br-body off" id="body-export">
+      <div class="export-card">
+        <div class="export-hint">QRコードをスキャンするとスマホでチュートリアルが開きます。URLをコピーしてPCで開くとガイド表示モードになります。</div>
+        <div id="qr-wrap"><canvas id="qr-canvas" width="180" height="180"></canvas></div>
+        <div class="url-box" id="url-box"></div>
+        <div class="field-row">
+          <button class="f-btn" onclick="copyUrl()">📋 URLをコピー</button>
+          <button class="f-btn pri" onclick="startPlayer(steps)">▶ 再生テスト</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- text overlay -->
+  <div class="ov off" id="txt-ov">
+    <div class="ov-box">
+      <div class="ov-t">テキストを入力</div>
+      <input class="ov-in" id="ov-in" placeholder="例: ここをタップ" maxlength="28" onkeydown="if(event.key==='Enter')ovOk()">
+      <div class="ov-row">
+        <button onclick="ovCancel()">キャンセル</button>
+        <button class="ok" onclick="ovOk()">追加</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE -->
+<div class="sc off" id="pg-share">
+  <div class="play-tb">
+    <button class="play-back" onclick="goHome()">←</button>
+    <span class="play-title">共有</span>
+  </div>
+  <div class="share-t">スマホで読み取ってください</div>
+  <div class="share-card">
+    <canvas id="qr-canvas2" width="180" height="180"></canvas>
+    <div class="url-box" id="url-box2" style="width:100%"></div>
+  </div>
+  <p class="share-hint">QRコードをスキャンすると<br>スマホでチュートリアルが起動します</p>
+  <div class="share-btns">
+    <button onclick="copyUrl2()">URLをコピー</button>
+    <button class="pri" onclick="goHome()">完了</button>
+  </div>
+</div>
+
+<!-- PLAYER -->
+<div class="sc off" id="pg-play">
+  <div class="play-tb">
+    <button class="play-back" onclick="stopPlayer()">←</button>
+    <span class="play-title" id="play-title">チュートリアル</span>
+    <span class="play-tag" id="play-tag">1/1</span>
+  </div>
+  <div class="play-prog"><div class="play-prog-fill" id="play-pfill" style="width:0%"></div></div>
+  <div class="play-body">
+    <div class="gd" id="gd">
+      <div class="gd-screen">
+        <img class="gd-img" id="gd-img" src="" alt="">
+        <div class="gd-anno" id="gd-anno"></div>
+      </div>
+      <div class="gd-foot">
+        <div class="gd-sn" id="gd-sn">STEP 1</div>
+        <div class="gd-inst" id="gd-inst"></div>
+        <button class="gd-try" onclick="startPractice()">やってみる →</button>
+      </div>
+    </div>
+    <div class="pr off" id="pr">
+      <div class="pr-screen">
+        <div class="pr-icon">📱</div>
+        <div class="pr-app">アプリを開いて操作してください</div>
+        <div class="pr-hint" id="pr-hint"></div>
+      </div>
+      <div class="pip" id="pip" onclick="togglePip()">
+        <div class="pip-dot"></div>
+        <div class="pip-txt" id="pip-txt"></div>
+        <div class="pip-arr">▲</div>
+      </div>
+      <button class="pr-done" onclick="stepDone()">できた！ ✓</button>
+    </div>
+    <div class="cp off" id="cp">
+      <div class="cp-ic">✓</div>
+      <div class="cp-t">完了<span>！</span></div>
+      <div class="cp-sub">すべての操作が終わりました。<br>おつかれさまでした。</div>
+      <button class="cp-back" onclick="stopPlayer()">ホームに戻る</button>
+    </div>
+  </div>
+</div>
+
+<!-- PC DISPLAY -->
+<div class="sc off" id="pg-pc">
+  <div class="play-tb">
+    <button class="play-back" onclick="goHome()">←</button>
+    <span class="play-title">PC表示モード</span>
+    <span class="play-tag" id="pc-tag">1/1</span>
+    <button style="background:none;border:0.5px solid var(--b2);border-radius:var(--rx);color:var(--tx);font-size:11px;padding:5px 11px;cursor:pointer;margin-left:6px" onclick="goShare()">QR共有</button>
+  </div>
+  <div class="pc-left">
+    <div class="pc-phone-frame">
+      <div class="pc-phone-screen" id="pc-pscreen"></div>
+    </div>
+    <div class="pc-dots" id="pc-dots"></div>
+    <div class="pc-phase-label" id="pc-plabel">ガイド表示中</div>
+  </div>
+  <div class="pc-right" id="pc-right"></div>
+</div>
+
+<input type="file" id="file-in" accept="image/*" style="display:none" onchange="onFileInput(event)">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// ═══════════════ STATE ═══════════════
+let steps = [{img:null,desc:'',annos:[]}];
+let si = 0;
+let annoTool = null;
+let pendPos = null;
+let selId = null;
+let pipExp = false;
+let psi = 0, pPhase = 'guide';
+let playerSteps = [];
+
+let bc = null;
+try{ bc = new BroadcastChannel('tsync'); }catch(e){}
+if(bc) bc.onmessage = e => { if(e.data.t==='step'){psi=e.data.i;pPhase=e.data.p;if(!document.getElementById('pg-pc').classList.contains('off'))renderPC();} };
+
+// ═══════════════ NAV ═══════════════
+function goTo(id){
+  document.querySelectorAll('.sc').forEach(s=>s.classList.toggle('off',s.id!==id));
+  if(id==='pg-build') renderBuilder();
+  if(id==='pg-pc') renderPC();
+}
+function goHome(){ goTo('pg-home'); }
+function goShare(){
+  goTo('pg-share');
+  buildQRFor('qr-canvas2','url-box2');
+}
+
+// URL hash auto-load
+window.addEventListener('load',()=>{
+  const h = location.hash.slice(1);
+  if(h){ try{
+    const d=JSON.parse(decodeURIComponent(atob(h)));
+    if(d&&d.steps){ steps=d.steps; playerSteps=steps;
+      if(window.innerWidth<768){ psi=0;pPhase='guide';goTo('pg-play');renderPlayer(); }
+      else { psi=0;pPhase='guide';goTo('pg-pc');renderPC(); }
+      return;
+    }
+  }catch(e){} }
+});
+
+// ═══════════════ BUILDER ═══════════════
+function renderBuilder(){
+  renderPreview();
+  syncEditFields();
+  renderAnnoList();
+  renderStepList();
+  updateNavBtns();
+}
+
+function renderPreview(){
+  const scr = document.getElementById('pv-screen');
+  scr.innerHTML='';
+  steps.forEach((s,i)=>{
+    const slide=document.createElement('div');
+    slide.className='pf-slide '+(i===si?'active':i<si?'prev':'next');
+    if(s.img){
+      const im=document.createElement('img'); im.src=s.img; slide.appendChild(im);
+    } else {
+      const ph=document.createElement('div');
+      ph.className='pf-ph';
+      ph.innerHTML=`<svg width="28" height="28" fill="none" stroke="#555" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg><span>画像なし</span>`;
+      ph.onclick=triggerImg;
+      slide.appendChild(ph);
+    }
+    const al=document.createElement('div'); al.className='pf-anno';
+    (s.annos||[]).forEach(a=>al.appendChild(mkAnnoEl(a,false)));
+    slide.appendChild(al);
+    scr.appendChild(slide);
+  });
+  document.getElementById('pv-counter').textContent=`${si+1} / ${steps.length}`;
+  document.getElementById('pv-prog').style.width=`${(si+1)/steps.length*100}%`;
+}
+
+function syncEditFields(){
+  const s=steps[si];
+  document.getElementById('desc-ta').value=s.desc||'';
+  const n=document.getElementById('img-name');
+  n.style.display=s.img?'block':'none';
+  if(s.img) n.textContent='✓ 画像あり';
+  renderAnnoList();
+}
+
+function renderAnnoList(){
+  const wrap=document.getElementById('anno-list');
+  wrap.innerHTML='';
+  const annos=steps[si].annos||[];
+  if(!annos.length){ wrap.style.display='none'; return; }
+  wrap.style.display='flex';
+  annos.forEach(a=>{
+    const ic={tap:'👆',label:'💬',arrow:'↗'}[a.type]||'•';
+    const txt=a.type==='label'?a.text:`${a.type} (${Math.round(a.x)}%, ${Math.round(a.y)}%)`;
+    const row=document.createElement('div'); row.className='anno-row';
+    row.innerHTML=`<span class="anno-row-ic">${ic}</span><span class="anno-row-t">${txt}</span><button class="anno-row-del" onclick="delAnno('${a.id}')">×</button>`;
+    wrap.appendChild(row);
+  });
+}
+
+function renderStepList(){
+  const list=document.getElementById('step-list'); list.innerHTML='';
+  steps.forEach((s,i)=>{
+    const item=document.createElement('div'); item.className='step-item'+(i===si?' cur':'');
+    item.innerHTML=`<div class="step-num">${i+1}</div><div class="step-lbl">${s.desc||'(説明なし)'}</div>${steps.length>1?`<button class="step-del-btn" onclick="delStep(${i},event)">×</button>`:''}`;
+    item.onclick=()=>{si=i;renderBuilder();switchTab('edit');};
+    list.appendChild(item);
+  });
+}
+
+function updateNavBtns(){
+  document.getElementById('pv-prev').disabled=si===0;
+  document.getElementById('pv-next').disabled=si===steps.length-1;
+}
+
+function prevStep(){ if(si>0){si--;renderBuilder();} }
+function nextStep(){ if(si<steps.length-1){si++;renderBuilder();} }
+
+function switchTab(t){
+  ['edit','steps','export'].forEach(id=>{
+    document.getElementById('tab-'+id).classList.toggle('on',id===t);
+    document.getElementById('body-'+id).classList.toggle('off',id!==t);
+  });
+  if(t==='steps') renderStepList();
+}
+
+// annotation tool
+function setAnnoTool(t){
+  annoTool=t;
+  ['tap','label','arrow'].forEach(id=>document.getElementById('at-'+id)?.classList.toggle('on',id===t));
+  const ov=document.getElementById('cv-overlay');
+  const hint=document.getElementById('anno-hint');
+  if(t){
+    ov.classList.remove('off');
+    const labels={tap:'タップ丸をクリックで配置',label:'テキストをクリックで配置',arrow:'矢印をクリックで配置'};
+    hint.textContent=labels[t]||'';
+    document.getElementById('cv-badge').textContent=labels[t]||'';
+  } else {
+    ov.classList.add('off');
+    hint.textContent='ツールを選んでスマホ枠内をクリック';
+  }
+}
+
+function onPhoneClick(e){
+  if(!annoTool) return;
+  const frame=document.querySelector('.phone-frame');
+  const r=frame.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width*100;
+  const y=(e.clientY-r.top)/r.height*100;
+  if(annoTool==='tap') addAnno({type:'tap',x,y,id:uid()});
+  else if(annoTool==='arrow') addAnno({type:'arrow',x,y,id:uid()});
+  else if(annoTool==='label'){ pendPos={x,y}; showOv(); }
+}
+
+function addAnno(a){ steps[si].annos.push(a); renderBuilder(); }
+function delAnno(id){ steps[si].annos=steps[si].annos.filter(a=>a.id!==id); renderBuilder(); }
+
+function mkAnnoEl(a, interactive){
+  const el=document.createElement('div'); el.className='an'; el.dataset.id=a.id;
+  el.style.left=a.x+'%'; el.style.top=a.y+'%';
+  if(interactive){ const d=document.createElement('button'); d.className='an-del'; d.textContent='×'; d.onclick=ev=>{ev.stopPropagation();delAnno(a.id);}; el.appendChild(d); }
+  if(a.type==='tap'){ const d=document.createElement('div'); d.className='an-tap'; el.appendChild(d); }
+  else if(a.type==='label'){ const d=document.createElement('div'); d.className='an-lbl'; d.textContent=a.text; el.appendChild(d); }
+  else if(a.type==='arrow'){ const d=document.createElement('div'); d.className='an-arr'; d.innerHTML=`<svg width="46" height="46" viewBox="0 0 46 46"><defs><marker id="mh${a.id}" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0L6,3L0,6Z" fill="#38bdf8"/></marker></defs><line x1="4" y1="42" x2="39" y2="7" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#mh${a.id})"/></svg>`; el.appendChild(d); }
+  return el;
+}
+
+function onDescInput(){ steps[si].desc=document.getElementById('desc-ta').value; }
+
+function updateCurrentStep(){ steps[si].desc=document.getElementById('desc-ta').value; renderPreview(); renderStepList(); }
+
+function addStep(){
+  steps.push({img:null,desc:'',annos:[]});
+  si=steps.length-1;
+  renderBuilder();
+}
+function delStep(i,e){
+  e.stopPropagation();
+  if(steps.length<=1) return;
+  steps.splice(i,1);
+  if(si>=steps.length) si=steps.length-1;
+  renderBuilder();
+}
+
+function triggerImg(){ document.getElementById('file-in').click(); }
+function onFileInput(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{ steps[si].img=ev.target.result; renderBuilder(); };
+  r.readAsDataURL(f);
+  e.target.value='';
+}
+
+// text overlay
+function showOv(){ document.getElementById('txt-ov').classList.remove('off'); document.getElementById('ov-in').value=''; setTimeout(()=>document.getElementById('ov-in').focus(),80); }
+function ovCancel(){ document.getElementById('txt-ov').classList.add('off'); pendPos=null; annoTool=null; setAnnoTool(null); }
+function ovOk(){ const v=document.getElementById('ov-in').value.trim(); if(v&&pendPos) addAnno({type:'label',x:pendPos.x,y:pendPos.y,text:v,id:uid()}); document.getElementById('txt-ov').classList.add('off'); pendPos=null; }
+
+// ═══════════════ SHARE / QR ═══════════════
+function buildShareURL(){
+  const payload={steps:steps.map(s=>({img:s.img,desc:s.desc,annos:s.annos}))};
+  try{ return location.href.split('#')[0]+'#'+btoa(encodeURIComponent(JSON.stringify(payload))); }
+  catch(e){ return location.href.split('#')[0]; }
+}
+
+function buildQR(){
+  buildQRFor('qr-canvas','url-box');
+}
+
+function buildQRFor(canvasId, boxId){
+  const url=buildShareURL();
+  document.getElementById(boxId).textContent=url.length>150?url.slice(0,150)+'…':url;
+  const c=document.getElementById(canvasId);
+  c.width=0; c.width=180; c.height=180;
+  if(window.QRCode){
+    try{ new QRCode(c,{text:url,width:180,height:180,colorDark:'#111113',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L}); }
+    catch(e){ const ctx=c.getContext('2d'); ctx.fillStyle='#eee'; ctx.fillRect(0,0,180,180); ctx.fillStyle='#333'; ctx.font='11px sans-serif'; ctx.textAlign='center'; ctx.fillText('URLが長すぎます',90,90); }
+  }
+}
+
+function copyUrl(){ const u=buildShareURL(); navigator.clipboard?.writeText(u).then(()=>alert('コピーしました')).catch(()=>prompt('URLをコピーしてください',u)); }
+function copyUrl2(){ const u=buildShareURL(); navigator.clipboard?.writeText(u).then(()=>alert('コピーしました')).catch(()=>prompt('URLをコピーしてください',u)); }
+
+// ═══════════════ PLAYER ═══════════════
+function startPlayer(stps){
+  playerSteps=stps; psi=0; pPhase='guide';
+  goTo('pg-play');
+  renderPlayer();
+}
+function stopPlayer(){ goHome(); }
+
+function renderPlayer(){
+  const s=playerSteps[psi]||{desc:'',annos:[]};
+  const total=playerSteps.length;
+  document.getElementById('play-title').textContent=s.desc?s.desc.slice(0,18)+'…':'チュートリアル';
+  document.getElementById('play-tag').textContent=`${psi+1}/${total}`;
+  document.getElementById('play-pfill').style.width=`${(psi+1)/total*100}%`;
+  document.getElementById('gd').classList.toggle('off',pPhase!=='guide');
+  document.getElementById('pr').classList.toggle('off',pPhase!=='practice');
+  document.getElementById('cp').classList.toggle('off',pPhase!=='complete');
+  if(pPhase==='guide'){
+    const gi=document.getElementById('gd-img');
+    if(s.img){gi.src=s.img;gi.style.display='block';}else gi.style.display='none';
+    document.getElementById('gd-sn').textContent=`STEP ${psi+1}`;
+    document.getElementById('gd-inst').textContent=s.desc||'この操作を確認してください';
+    const la=document.getElementById('gd-anno'); la.innerHTML='';
+    (s.annos||[]).forEach(a=>la.appendChild(mkAnnoEl(a,false)));
+  }
+  if(pPhase==='practice'){
+    document.getElementById('pr-hint').textContent=s.desc||'';
+    document.getElementById('pip-txt').textContent=s.desc||'操作してください';
+  }
+  broadcast();
+}
+
+function startPractice(){ pPhase='practice'; renderPlayer(); }
+function stepDone(){ psi++; pPhase=psi>=playerSteps.length?'complete':'guide'; renderPlayer(); }
+function togglePip(){ pipExp=!pipExp; document.getElementById('pip').classList.toggle('exp',pipExp); }
+
+// ═══════════════ PC DISPLAY ═══════════════
+function renderPC(){
+  const s=steps[psi]||steps[0];
+  const total=steps.length;
+  document.getElementById('pc-tag').textContent=`${psi+1}/${total}`;
+
+  // phone mockup
+  const psc=document.getElementById('pc-pscreen'); psc.innerHTML='';
+  steps.forEach((st,i)=>{
+    const slide=document.createElement('div'); slide.className='pf-slide '+(i===psi?'active':i<psi?'prev':'next');
+    if(st.img){const im=document.createElement('img');im.src=st.img;slide.appendChild(im);}
+    else{slide.style.cssText='background:#111;display:flex;align-items:center;justify-content:center';slide.innerHTML=`<span style="font-size:10px;color:#333">S${i+1}</span>`;}
+    const al=document.createElement('div'); al.className='pf-anno';
+    (st.annos||[]).forEach(a=>al.appendChild(mkAnnoEl(a,false)));
+    slide.appendChild(al);
+    psc.appendChild(slide);
+  });
+
+  const dots=document.getElementById('pc-dots'); dots.innerHTML='';
+  steps.forEach((_,i)=>{ const d=document.createElement('div'); d.className='pc-dot'+(i===psi?' cur':''); dots.appendChild(d); });
+  document.getElementById('pc-plabel').textContent={guide:'ガイド表示中',practice:'実操作フェーズ',complete:'完了'}[pPhase]||'';
+
+  // right info
+  const ri=document.getElementById('pc-right');
+  if(pPhase==='complete'){
+    ri.innerHTML=`<div class="pc-complete"><div class="pc-complete-ic">✓</div><div class="pc-complete-t">完了<span>！</span></div><div style="font-size:15px;color:var(--mu2);font-weight:300;line-height:1.6">すべてのステップが終わりました。</div></div>`;
+    return;
+  }
+  const badge=pPhase==='guide'
+    ?`<div class="pc-badge"><div class="pc-badge-dot"></div>ガイドを確認中</div>`
+    :`<div class="pc-badge gn"><div class="pc-badge-dot"></div>実際に操作中</div>`;
+  const annoHtml=(s.annos||[]).map(a=>{
+    const ic={tap:'👆',label:'💬',arrow:'↗'}[a.type]||'•';
+    const t=a.type==='label'?a.text:`${a.type}（${Math.round(a.x)}%, ${Math.round(a.y)}%）`;
+    return `<div class="pc-anno-item"><div class="pc-anno-ic">${ic}</div><div>${t}</div></div>`;
+  }).join('');
+  ri.innerHTML=`
+    <div class="pc-sn">STEP ${psi+1} / ${total}</div>
+    <div class="pc-inst">${s.desc||'操作してください'}</div>
+    ${badge}
+    ${annoHtml?`<div style="font-size:11px;color:var(--mu);letter-spacing:.08em">アノテーション</div><div class="pc-annos">${annoHtml}</div>`:''}
+    <div class="pc-prog-wrap">
+      <div class="pc-prog-label">進捗</div>
+      <div class="pc-prog-track"><div class="pc-prog-fill" style="width:${(psi+1)/total*100}%"></div></div>
+    </div>
+  `;
+}
+
+// ═══════════════ UTILS ═══════════════
+function uid(){ return Math.random().toString(36).slice(2,8); }
+function broadcast(){ if(bc) bc.postMessage({t:'step',i:psi,p:pPhase}); }
+
+// drag-drop on canvas area
+document.addEventListener('DOMContentLoaded',()=>{
+  const pf=document.querySelector('.phone-frame');
+  if(pf){
+    pf.addEventListener('dragover',e=>e.preventDefault());
+    pf.addEventListener('drop',e=>{
+      e.preventDefault();
+      const f=e.dataTransfer.files[0];
+      if(f&&f.type.startsWith('image/')){
+        const r=new FileReader(); r.onload=ev=>{steps[si].img=ev.target.result;renderBuilder();}; r.readAsDataURL(f);
+      }
+    });
+  }
+});
+
+renderBuilder();
+renderPC();
+</script>
+</body>
+</html>
